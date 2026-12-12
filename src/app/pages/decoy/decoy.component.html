@@ -1,0 +1,38 @@
+<section class="sec decoy" aria-labelledby="decoy-titel">
+  <div class="wrap decoy-wrap">
+    <h1 class="h2" id="decoy-titel">Verwaltung</h1>
+
+    @if (caught()) {
+      <div class="decoy-caught" role="status">
+        <p class="lead">Netter Versuch. 👋</p>
+        <p>
+          Hier gibt es keinen Login. Zehn Minuten Warten waren trotzdem ein
+          guter Anfang.
+        </p>
+      </div>
+    } @else if (checking()) {
+      <div class="decoy-wait" role="status">
+        <span class="decoy-spinner" aria-hidden="true"></span>
+        <span>Anmeldung wird geprüft …</span>
+      </div>
+    } @else {
+      <!-- Kein action, kein Model, kein Request: Eingaben verlassen den Browser nie. -->
+      <form
+        class="form decoy-form"
+        (submit)="submit($event)"
+        autocomplete="off"
+        novalidate
+      >
+        <div>
+          <label for="decoy-user">Benutzername</label>
+          <input id="decoy-user" type="text" autocomplete="off" />
+        </div>
+        <div>
+          <label for="decoy-pass">Passwort</label>
+          <input id="decoy-pass" type="password" autocomplete="off" />
+        </div>
+        <button class="btn btn-p" type="submit">Anmelden</button>
+      </form>
+    }
+  </div>
+</section>
