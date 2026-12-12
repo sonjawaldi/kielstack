@@ -29,11 +29,8 @@ describe('homeMatcher', () => {
 });
 
 describe('legalMatcher', () => {
-  it('matcht /rechtliches ohne Abschnitt', () => {
-    const result = legalMatcher(segments('rechtliches'));
-
-    expect(result).not.toBeNull();
-    expect(result!.posParams).toBeUndefined();
+  it('matcht /rechtliches nicht mehr (das leitet die Route aufs Impressum um)', () => {
+    expect(legalMatcher(segments('rechtliches'))).toBeNull();
   });
 
   it('matcht Impressum, Datenschutz und Barrierefreiheit als Abschnitt', () => {

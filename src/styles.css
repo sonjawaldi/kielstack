@@ -1989,6 +1989,7 @@ app-booking {
   color: var(--ink);
 }
 
+.legal-part > h2,
 .legal-part h3 {
   margin: 18px 0 0;
   font-size: 18px;
