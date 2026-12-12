@@ -58,7 +58,7 @@ html {
 body {
   margin: 0;
   background: var(--bg);
-  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-family: "Inter Variable", Inter, system-ui, sans-serif;
 }
 
 .skip-link {
@@ -683,7 +683,12 @@ body {
   border: 1px solid #232b45;
   background: #0b1020;
   color: #c9d1e8;
-  font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font:
+    12.5px/1.6 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
 }
 
 .ws-code .c1 {
@@ -1225,13 +1230,13 @@ body {
 
 /* Reine Dekoration, deshalb als Pseudo-Element: Screenreader ueberspringen es. */
 #prozess::before {
-  content: '';
+  content: "";
   position: absolute;
   top: -40px;
   right: -90px;
   width: 500px;
   aspect-ratio: 512 / 439;
-  background: url('/assets/brand/favicon.png') center / contain no-repeat;
+  background: url("/assets/brand/favicon.png") center / contain no-repeat;
   opacity: 0.1;
   pointer-events: none;
 }
@@ -1447,7 +1452,7 @@ app-inquiry-form[hidden] {
 
 /* Die Markierung gleitet zwischen den beiden Optionen hin und her. */
 .contact-mode::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 4px;
   bottom: 4px;
@@ -1848,8 +1853,8 @@ app-booking {
   resize: vertical;
 }
 
-.form input[aria-invalid='true'],
-.form textarea[aria-invalid='true'] {
+.form input[aria-invalid="true"],
+.form textarea[aria-invalid="true"] {
   border-color: var(--danger);
 }
 
@@ -2025,6 +2030,47 @@ app-booking {
 .legal-updated {
   font-size: 14px;
   color: var(--muted);
+}
+
+/* PrivacyBee-Widgets (Impressum, Datenschutz): Die Widgets bringen eine eigene
+   Überschrift, feste Farben und Schriften mit. Die Überschrift steht schon als h2
+   auf der Seite (hide-title am Widget, hier als Rückfall), Farben und Schrift
+   kommen aus den Tokens, damit Hell- und Dunkelmodus passen. !important, weil das
+   Widget sein Stylesheet erst nach unserem lädt. */
+.legal-part :is(imprint-widget, privacybee-widget) {
+  display: block;
+  color: var(--body);
+}
+
+.legal-part :is(imprint-widget, privacybee-widget) h1 {
+  display: none !important;
+}
+
+.legal-part :is(imprint-widget, privacybee-widget) * {
+  background-color: transparent !important;
+  color: inherit !important;
+  font-family: inherit !important;
+}
+
+.legal-part :is(imprint-widget, privacybee-widget) :is(h2, h3, h4, strong, b) {
+  color: var(--ink) !important;
+}
+
+.legal-part :is(imprint-widget, privacybee-widget) :is(h2, h3, h4) {
+  margin: 18px 0 6px !important;
+  font-size: 18px !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+}
+
+.legal-part :is(imprint-widget, privacybee-widget) p {
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+}
+
+.legal-part :is(imprint-widget, privacybee-widget) a {
+  color: var(--accent-text) !important;
+  overflow-wrap: anywhere;
 }
 
 /* Fehlerseite */
