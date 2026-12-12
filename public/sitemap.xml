@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kielstack.de/</loc></url>
-  <url><loc>https://kielstack.de/rechtliches</loc></url>
+  <url><loc>https://kielstack.de/impressum</loc></url>
+  <url><loc>https://kielstack.de/datenschutz</loc></url>
+  <url><loc>https://kielstack.de/barrierefreiheit</loc></url>
 </urlset>

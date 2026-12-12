@@ -27,9 +27,8 @@ export function homeMatcher(segments: UrlSegment[]): UrlMatchResult | null {
 }
 
 /**
- * Impressum, Datenschutz und Barrierefreiheit stehen zusammen auf einer Seite.
- * /rechtliches zeigt sie von oben, die drei bekannten Pfade springen direkt in
- * ihren Abschnitt - wer kielstack.de/impressum eintippt, landet also richtig.
+ * Impressum, Datenschutz und Barrierefreiheit sind drei eigene Seiten.
+ * Der fruehere Sammelpfad /rechtliches leitet aufs Impressum um.
  */
 export const LEGAL_SECTIONS = ['impressum', 'datenschutz', 'barrierefreiheit'] as const;
 
@@ -38,7 +37,6 @@ export function legalMatcher(segments: UrlSegment[]): UrlMatchResult | null {
   if (segments.length !== 1) return null;
 
   const [segment] = segments;
-  if (segment.path === 'rechtliches') return { consumed: segments };
   if ((LEGAL_SECTIONS as readonly string[]).includes(segment.path)) {
     return { consumed: segments, posParams: { section: segment } };
   }
@@ -48,6 +46,7 @@ export function legalMatcher(segments: UrlSegment[]): UrlMatchResult | null {
 
 export const routes: Routes = [
   { matcher: homeMatcher, component: HomeComponent },
+  { path: 'rechtliches', redirectTo: 'impressum' },
   { matcher: legalMatcher, component: LegalComponent },
   { path: '**', component: ErrorComponent },
 ];
