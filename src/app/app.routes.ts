@@ -2,6 +2,7 @@ import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { ErrorComponent } from './pages/error/error.component';
 import { LegalComponent } from './pages/legal/legal.component';
+import { DECOY_PATHS, DecoyComponent } from './pages/decoy/decoy.component';
 
 /** Die Abschnitte der Startseite, die einen eigenen Pfad haben. */
 export const SECTIONS = ['angebot', 'leistungen', 'prozess', 'ueber-mich', 'kontakt'] as const;
@@ -44,9 +45,16 @@ export function legalMatcher(segments: UrlSegment[]): UrlMatchResult | null {
   return null;
 }
 
+/** Admin-Pfade, die Scanner abklappern, landen auf dem Schein-Login. */
+export function decoyMatcher(segments: UrlSegment[]): UrlMatchResult | null {
+  const path = segments.map((s) => s.path.toLowerCase()).join('/');
+  return (DECOY_PATHS as readonly string[]).includes(path) ? { consumed: segments } : null;
+}
+
 export const routes: Routes = [
   { matcher: homeMatcher, component: HomeComponent },
   { path: 'rechtliches', redirectTo: 'impressum' },
   { matcher: legalMatcher, component: LegalComponent },
+  { matcher: decoyMatcher, component: DecoyComponent },
   { path: '**', component: ErrorComponent },
 ];

@@ -1906,6 +1906,48 @@ app-booking {
   display: none;
 }
 
+/* Schein-Login für Scanner (/admin, /wp-login.php ...) */
+.decoy-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 420px;
+}
+
+.decoy-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.decoy-wait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--body);
+}
+
+.decoy-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent-text);
+  border-radius: 50%;
+  animation: decoy-spin 0.9s linear infinite;
+}
+
+@keyframes decoy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decoy-spinner {
+    animation-duration: 3s;
+  }
+}
+
 /* Footer */
 .ftr {
   background: var(--bg);
