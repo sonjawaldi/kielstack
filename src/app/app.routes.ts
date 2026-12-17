@@ -1,4 +1,10 @@
-import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  ResolveFn,
+  Routes,
+  UrlMatchResult,
+  UrlSegment,
+} from '@angular/router';
 import { HomeComponent } from './pages/home/home.component';
 import { ErrorComponent } from './pages/error/error.component';
 import { LegalComponent } from './pages/legal/legal.component';
@@ -51,10 +57,25 @@ export function decoyMatcher(segments: UrlSegment[]): UrlMatchResult | null {
   return (DECOY_PATHS as readonly string[]).includes(path) ? { consumed: segments } : null;
 }
 
+/** Seitentitel der Startseite: je Abschnitt ein eigener, damit Tab und Verlauf sagen, wo man ist. */
+export const HOME_TITLE = 'Kielstack | Digitale Lösungen für Unternehmen';
+const SECTION_TITLES: Record<(typeof SECTIONS)[number], string> = {
+  angebot: 'Kennenlernaktion',
+  leistungen: 'Leistungen',
+  prozess: 'Zusammenarbeit',
+  'ueber-mich': 'Über Kielstack',
+  kontakt: 'Kontakt',
+};
+
+export const homeTitle: ResolveFn<string> = (route: ActivatedRouteSnapshot) => {
+  const section = route.paramMap.get('section') as (typeof SECTIONS)[number] | null;
+  return section ? `${SECTION_TITLES[section]} | Kielstack` : HOME_TITLE;
+};
+
 export const routes: Routes = [
-  { matcher: homeMatcher, component: HomeComponent },
+  { matcher: homeMatcher, component: HomeComponent, title: homeTitle },
   { path: 'rechtliches', redirectTo: 'impressum' },
   { matcher: legalMatcher, component: LegalComponent },
   { matcher: decoyMatcher, component: DecoyComponent },
-  { path: '**', component: ErrorComponent },
+  { path: '**', component: ErrorComponent, title: 'Seite nicht gefunden | Kielstack' },
 ];

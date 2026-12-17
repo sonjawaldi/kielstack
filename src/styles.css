@@ -10,7 +10,8 @@
   --muted: #5a6378;
   --line: #e6e9ef;
   --field: #fff;
-  --field-line: #cbd1dd;
+  /* Rahmen von Eingabefeldern und Auswahlknoepfen: mind. 3:1 (WCAG 1.4.11). */
+  --field-line: #7d8598;
   --soft: #eef0ff;
   --dot: #dadfe8;
   --offer-bg: #f4f5ff;
@@ -35,7 +36,7 @@ html.dark {
   --muted: #9aa3bc;
   --line: #232b45;
   --field: #0e1427;
-  --field-line: #343e5e;
+  --field-line: #6a7598;
   --soft: #1e2650;
   --dot: #2e3754;
   --offer-bg: #141b36;
@@ -1676,6 +1677,18 @@ app-booking {
 .chips button.on {
   background: var(--soft);
   border-color: var(--accent-text);
+  /* Nicht nur Farbe: doppelt so dicker Rahmen und ein Haekchen (WCAG 1.4.1). */
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+
+.chips button.on::before,
+.opt.on b::before {
+  content: "✓";
+  /* Leerer Alternativtext: der Zustand kommt per aria-pressed beim Screenreader an. */
+  content: "✓" / "";
+  margin-right: 6px;
+  font-weight: 700;
+  color: var(--accent-text);
 }
 
 .fgroup {

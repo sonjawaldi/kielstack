@@ -231,6 +231,15 @@ export class HomeComponent implements OnInit {
     this.openFaq.update((open) => (open === index ? null : index));
   }
 
+  /**
+   * Aus der Terminbuchung zurueck zur Anfrage: Die Buchung verschwindet samt
+   * fokussiertem Knopf, deshalb geht der Fokus auf den aktuellen Schritt der Anfrage.
+   */
+  showInquiry(): void {
+    this.contactMode.set('inquiry');
+    this.inquiry().focusStep();
+  }
+
   /** Uebernimmt die Kennenlernaktion in die Anfrage und springt dorthin. */
   requestOfferAppointment(): void {
     this.contactMode.set('inquiry');

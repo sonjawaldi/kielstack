@@ -89,4 +89,40 @@ describe('AppComponent Farbschema', () => {
       expect(clickLogo(0)).toBeTrue();
     });
   });
+
+  describe('Mobilmenü', () => {
+    function setup() {
+      const fixture = TestBed.createComponent(AppComponent);
+      document.body.appendChild(fixture.nativeElement);
+      fixture.detectChanges();
+      const burger = fixture.nativeElement.querySelector('.burger') as HTMLButtonElement;
+      return { fixture, burger };
+    }
+
+    it('setzt beim Öffnen den Fokus auf den ersten Menüpunkt', () => {
+      const { fixture, burger } = setup();
+
+      burger.click();
+      fixture.detectChanges();
+
+      const first = fixture.nativeElement.querySelector('#mobile-menu a') as HTMLElement;
+      expect(document.activeElement).toBe(first);
+      expect(burger.getAttribute('aria-controls')).toBe('mobile-menu');
+      fixture.nativeElement.remove();
+    });
+
+    it('schließt mit Escape und gibt den Fokus an den Knopf zurück', () => {
+      const { fixture, burger } = setup();
+      burger.click();
+      fixture.detectChanges();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.menuOpen()).toBeFalse();
+      expect(fixture.nativeElement.querySelector('#mobile-menu')).toBeNull();
+      expect(document.activeElement).toBe(burger);
+      fixture.nativeElement.remove();
+    });
+  });
 });

@@ -1,5 +1,18 @@
-import { UrlSegment } from '@angular/router';
-import { LEGAL_SECTIONS, SECTIONS, homeMatcher, legalMatcher } from './app.routes';
+import {
+  ActivatedRouteSnapshot,
+  RouterStateSnapshot,
+  UrlSegment,
+  convertToParamMap,
+} from '@angular/router';
+import {
+  HOME_TITLE,
+  LEGAL_SECTIONS,
+  SECTIONS,
+  homeMatcher,
+  homeTitle,
+  legalMatcher,
+  routes,
+} from './app.routes';
 
 function segments(...paths: string[]): UrlSegment[] {
   return paths.map((path) => new UrlSegment(path, {}));
@@ -46,5 +59,27 @@ describe('legalMatcher', () => {
     expect(legalMatcher(segments())).toBeNull();
     expect(legalMatcher(segments('kontakt'))).toBeNull();
     expect(legalMatcher(segments('impressum', 'alt'))).toBeNull();
+  });
+});
+
+describe('Seitentitel', () => {
+  function titleFor(section: string | null): unknown {
+    const route = {
+      paramMap: convertToParamMap(section ? { section } : {}),
+    } as unknown as ActivatedRouteSnapshot;
+    return homeTitle(route, {} as RouterStateSnapshot);
+  }
+
+  it('gibt der Startseite und jedem Abschnitt einen eigenen Titel', () => {
+    expect(titleFor(null)).toBe(HOME_TITLE);
+    const titles = SECTIONS.map((section) => titleFor(section));
+    expect(new Set(titles).size).toBe(SECTIONS.length);
+    expect(titleFor('kontakt')).toBe('Kontakt | Kielstack');
+  });
+
+  it('benennt die 404-Seite', () => {
+    expect(routes.find((route) => route.path === '**')?.title).toBe(
+      'Seite nicht gefunden | Kielstack',
+    );
   });
 });

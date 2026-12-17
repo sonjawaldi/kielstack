@@ -66,7 +66,7 @@ export class LegalComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   /** Stand der eigenen Texte; bei jeder inhaltlichen Aenderung mitziehen. */
-  readonly updated = 'November 2026';
+  readonly updated = 'Dezember 2026';
 
   /** Widgets, deren Skript nicht geladen werden konnte - dann zeigt die Seite einen Ersatz. */
   readonly failed = signal<Record<WidgetKey, boolean>>({
