@@ -1,5 +1,15 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  Inject,
+  afterNextRender,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
 /** Derselbe Schluessel steht im Inline-Skript in index.html. */
@@ -14,6 +24,10 @@ const THEME_KEY = 'kielstack-theme';
 export class AppComponent {
   readonly menuOpen = signal(false);
   readonly darkMode = signal(false);
+
+  private readonly injector = inject(Injector);
+  private readonly burger = viewChild<ElementRef<HTMLButtonElement>>('burger');
+  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
 
   constructor(@Inject(DOCUMENT) private readonly document: Document) {
     const systemDark = this.document.defaultView?.matchMedia('(prefers-color-scheme: dark)');
@@ -39,8 +53,32 @@ export class AppComponent {
     }
   }
 
-  closeMenu(): void {
+  /** Beim Oeffnen springt der Fokus auf den ersten Menuepunkt, sonst stuende er hinter dem Menue. */
+  toggleMenu(): void {
+    if (this.menuOpen()) {
+      this.closeMenu(true);
+      return;
+    }
+    this.menuOpen.set(true);
+    afterNextRender(() => this.menu()?.nativeElement.querySelector<HTMLElement>('a')?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  /**
+   * Schliesst das Menue. `returnFocus` gibt den Fokus an den Menue-Knopf zurueck,
+   * damit er nicht mit dem entfernten Menue verloren geht (Escape, Knopf).
+   * Nach einem Link-Klick bleibt er, wo die Navigation ihn hinsetzt.
+   */
+  closeMenu(returnFocus = false): void {
+    if (!this.menuOpen()) return;
     this.menuOpen.set(false);
+    if (returnFocus) this.burger()?.nativeElement.focus();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMenu(true);
   }
 
   /** Nach einem Mausklick kein Fokusrahmen ums Logo; Enter (detail 0) behaelt den Fokus. */

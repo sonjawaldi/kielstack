@@ -181,4 +181,32 @@ describe("BookingComponent", () => {
 
     expect(text()).toContain("kein Termin frei");
   });
+
+  it("setzt den Fokus nach erneutem Laden auf die Überschrift", async () => {
+    loadSlots.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 503 })),
+    );
+    create();
+    document.body.appendChild(fixture.nativeElement);
+    loadSlots.and.returnValue(of(RESPONSE));
+
+    (
+      fixture.nativeElement.querySelector(".btn-s") as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(document.activeElement?.id).toBe("booking-heading");
+    expect(text()).toContain("Wann passt es Ihnen?");
+    fixture.nativeElement.remove();
+  });
+
+  it("markiert den gewählten Tag mit aria-pressed", () => {
+    create();
+    const pressed = fixture.nativeElement.querySelectorAll(
+      '.chips button[aria-pressed="true"]',
+    );
+
+    expect(pressed.length).toBe(1);
+  });
 });

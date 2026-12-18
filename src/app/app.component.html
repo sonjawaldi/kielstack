@@ -32,8 +32,10 @@
         </button>
         <button
           type="button"
+          #burger
           class="icon-btn burger"
-          (click)="menuOpen.set(!menuOpen())"
+          [attr.aria-controls]="menuOpen() ? 'mobile-menu' : null"
+          (click)="toggleMenu()"
           [attr.aria-label]="menuOpen() ? 'Menü schließen' : 'Menü öffnen'"
           [attr.aria-expanded]="menuOpen()"
         >
@@ -48,7 +50,7 @@
       </div>
     </div>
     @if (menuOpen()) {
-      <nav class="menu" aria-label="Mobile Navigation">
+      <nav #menu id="mobile-menu" class="menu" aria-label="Mobile Navigation">
         <a routerLink="/leistungen" (click)="closeMenu()">Leistungen</a>
         <a routerLink="/prozess" (click)="closeMenu()">Zusammenarbeit</a>
         <a routerLink="/ueber-mich" (click)="closeMenu()">Über Kielstack</a>

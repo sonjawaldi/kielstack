@@ -326,7 +326,7 @@
 
         <!-- Erst beim Öffnen erzeugt, damit nicht jeder Seitenaufruf den Kalender abfragt. -->
         @if (contactMode() === 'booking') {
-          <app-booking (switchToInquiry)="contactMode.set('inquiry')" />
+          <app-booking (switchToInquiry)="showInquiry()" />
         }
       </div>
     </div>

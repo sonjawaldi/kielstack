@@ -93,8 +93,14 @@ export class BookingComponent implements OnInit {
     this.load();
   }
 
-  load(): void {
+  /**
+   * Laedt die freien Termine. Hat jemand das Laden selbst ausgeloest (erneut
+   * versuchen, weiterer Termin, Termin vergeben), verschwindet der Knopf mit dem
+   * Fokus: dann springt der Fokus auf die neue Ueberschrift, statt verloren zu gehen.
+   */
+  load(moveFocus = false): void {
     this.state.set("loading");
+    if (moveFocus) this.focusHeading();
     this.bookingService.loadSlots().subscribe({
       next: (response) => {
         const days = groupByDay(response);
@@ -103,8 +109,12 @@ export class BookingComponent implements OnInit {
         this.dayKey.set(days[0]?.key ?? null);
         this.start.set(null);
         this.state.set("ready");
+        if (moveFocus) this.focusHeading();
       },
-      error: () => this.state.set("failed"),
+      error: () => {
+        this.state.set("failed");
+        if (moveFocus) this.focusHeading();
+      },
     });
   }
 
@@ -159,7 +169,7 @@ export class BookingComponent implements OnInit {
             this.errorMessage.set(
               "Dieser Termin ist gerade vergeben worden. Bitte wählen Sie einen anderen.",
             );
-            this.load();
+            this.load(true);
             return;
           }
           const described = describeFormError(error);
@@ -175,7 +185,7 @@ export class BookingComponent implements OnInit {
     this.note = "";
     this.website = "";
     this.errorMessage.set("");
-    this.load();
+    this.load(true);
   }
 
   private focusHeading(): void {
