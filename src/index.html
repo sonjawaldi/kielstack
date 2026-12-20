@@ -45,14 +45,45 @@
         wait_for_update: 500,
       });
     </script>
+    <!-- Google Analytics 4 (Mess-ID ist oeffentlich). gtag.js wird erst nachgeladen, wenn PrivacyBee
+         eine Einwilligung fuer Statistik meldet; vorher geht keine Anfrage an Google. -->
+    <script>
+      (function () {
+        var GA_ID = 'G-WWDNRPR7PN';
+        var loaded = false;
+        function analyticsAllowed(settings) {
+          if (!settings) return false;
+          for (var key in settings) {
+            if (/analytics/i.test(key) && settings[key] === true) return true;
+          }
+          return false;
+        }
+        function loadAnalytics() {
+          if (loaded) return;
+          loaded = true;
+          gtag('js', new Date());
+          gtag('config', GA_ID);
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+          document.head.appendChild(s);
+        }
+        document.addEventListener('privacybee:ready', function (e) {
+          var banner = window.privacybeeCookieBanner;
+          if (!e.detail || !e.detail.hasExplicitConsent || !banner) return;
+          var settings = null;
+          try {
+            settings = banner.getConsentSettings();
+          } catch (err) {}
+          if (analyticsAllowed(settings)) loadAnalytics();
+        });
+        document.addEventListener('privacybee:consent-changed', function (e) {
+          if (e.detail && analyticsAllowed(e.detail.consents)) loadAnalytics();
+        });
+      })();
+    </script>
     <!-- PrivacyBee: Cookie-Banner und Einwilligungsverwaltung; blockiert eingetragene Dienste bis zur Zustimmung -->
     <script src="https://app.privacybee.io/cookie-banner.js" data-website-id="cmwayyilz00a22zq998xmrt48"></script>
-    <!-- Google Analytics 4 (Mess-ID ist oeffentlich). Steht nach PrivacyBee, damit es blockiert werden kann. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WWDNRPR7PN"></script>
-    <script>
-      gtag('js', new Date());
-      gtag('config', 'G-WWDNRPR7PN');
-    </script>
   </head>
   <body>
     <app-root></app-root>
