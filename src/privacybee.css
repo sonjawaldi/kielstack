@@ -1,0 +1,149 @@
+/*
+ * PrivacyBee-Cookie-Banner im Kielstack-Design.
+ * PrivacyBee setzt Inline-Styles, deshalb brauchen die Regeln !important.
+ * Farben kommen aus den Tokens in styles.css, damit Hell- und Dunkelmodus passen.
+ */
+#privacybee-cookie-banner.pbcb_banner {
+  left: 1rem !important;
+  right: 1rem !important;
+  bottom: 1rem !important;
+  width: auto !important;
+  max-width: 960px !important;
+  margin: 0 auto !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  box-shadow:
+    0 12px 40px var(--shadow),
+    0 2px 8px var(--shadow) !important;
+  font-family: "Inter Variable", Inter, system-ui, sans-serif !important;
+  overflow: hidden;
+}
+
+#privacybee-cookie-banner .pbcb_highlight_bar {
+  height: 4px !important;
+  border-radius: 0 !important;
+  background: var(--accent) !important;
+}
+
+#privacybee-cookie-banner .pbcb_bar_content {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 1rem 1.5rem !important;
+  padding: 1.25rem 1.5rem !important;
+}
+
+#privacybee-cookie-banner .pbcb_bar_main {
+  flex: 1 1 320px !important;
+  min-width: 0 !important;
+}
+
+#privacybee-cookie-banner .pbcb_bar_intro {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 0.875rem !important;
+}
+
+#privacybee-cookie-banner .pbcb_mascot_img {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 10px !important;
+}
+
+#privacybee-cookie-banner .pbcb_content_text,
+#privacybee-cookie-banner .pbcb_category_label {
+  margin: 0 !important;
+  color: var(--body) !important;
+  font-size: 0.95rem !important;
+  line-height: 1.5 !important;
+}
+
+#privacybee-cookie-banner .pbcb_button_container {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 0.75rem !important;
+}
+
+/* Ablehnen und Akzeptieren gleich gross und gleich auffaellig (Einwilligung muss freiwillig sein). */
+#privacybee-cookie-banner .pbcb_reject_button,
+#privacybee-cookie-banner .pbcb_accept_button,
+#privacybee-cookie-banner .pbcb_save_button {
+  min-width: 170px !important;
+  min-height: 44px !important;
+  padding: 0.625rem 1.25rem !important;
+  border: 2px solid var(--accent) !important;
+  border-radius: 10px !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+#privacybee-cookie-banner .pbcb_reject_button:hover,
+#privacybee-cookie-banner .pbcb_accept_button:hover,
+#privacybee-cookie-banner .pbcb_save_button:hover {
+  filter: brightness(1.12);
+}
+
+#privacybee-cookie-banner .pbcb_settings_button {
+  min-height: 44px !important;
+  padding: 0 0.25rem !important;
+  border: 0 !important;
+  background: none !important;
+  color: var(--accent-text) !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#privacybee-cookie-banner button:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 2px !important;
+}
+
+#privacybee-cookie-banner .pbcb_toggle_switch_container[aria-checked="true"] {
+  background-color: var(--accent) !important;
+}
+
+/* Handy (~380 px): Buttons untereinander und volle Breite. */
+@media (max-width: 640px) {
+  #privacybee-cookie-banner.pbcb_banner {
+    left: 0.5rem !important;
+    right: 0.5rem !important;
+    bottom: 0.5rem !important;
+  }
+
+  #privacybee-cookie-banner .pbcb_bar_content {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 1rem !important;
+  }
+
+  #privacybee-cookie-banner .pbcb_bar_main {
+    flex: 0 0 auto !important;
+  }
+
+  #privacybee-cookie-banner .pbcb_button_container {
+    width: 100% !important;
+    flex-direction: column-reverse !important;
+    align-items: stretch !important;
+  }
+
+  #privacybee-cookie-banner .pbcb_reject_button,
+  #privacybee-cookie-banner .pbcb_accept_button,
+  #privacybee-cookie-banner .pbcb_save_button {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
