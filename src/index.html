@@ -31,8 +31,28 @@
     <link rel="canonical" href="https://kielstack.de/" />
     <link rel="icon" type="image/png" href="assets/brand/favicon.png" />
     <link rel="apple-touch-icon" href="assets/brand/favicon.png" />
-    <!-- PrivacyBee: Cookie-Banner und Einwilligungsverwaltung -->
+    <!-- Google Consent Mode: alles abgelehnt, bis PrivacyBee eine Einwilligung meldet. Muss vor PrivacyBee und gtag.js stehen. -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500,
+      });
+    </script>
+    <!-- PrivacyBee: Cookie-Banner und Einwilligungsverwaltung; blockiert eingetragene Dienste bis zur Zustimmung -->
     <script src="https://app.privacybee.io/cookie-banner.js" data-website-id="cmwayyilz00a22zq998xmrt48"></script>
+    <!-- Google Analytics 4 (Mess-ID ist oeffentlich). Steht nach PrivacyBee, damit es blockiert werden kann. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WWDNRPR7PN"></script>
+    <script>
+      gtag('js', new Date());
+      gtag('config', 'G-WWDNRPR7PN');
+    </script>
   </head>
   <body>
     <app-root></app-root>
