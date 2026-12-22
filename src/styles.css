@@ -382,6 +382,7 @@ body {
 }
 
 .h1 span {
+  display: block;
   color: var(--accent-text);
 }
 

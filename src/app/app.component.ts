@@ -5,6 +5,7 @@ import {
   HostListener,
   Inject,
   afterNextRender,
+  computed,
   inject,
   Injector,
   signal,
@@ -24,6 +25,10 @@ const THEME_KEY = 'kielstack-theme';
 export class AppComponent {
   readonly menuOpen = signal(false);
   readonly darkMode = signal(false);
+  /** Der farbige Schriftzug ist auf dunklem Grund kaum lesbar, dort steht er weiss. */
+  readonly logoSrc = computed(() =>
+    this.darkMode() ? 'assets/brand/kielstack-logo-dark.png' : 'assets/brand/kielstack-logo.png',
+  );
 
   private readonly injector = inject(Injector);
   private readonly burger = viewChild<ElementRef<HTMLButtonElement>>('burger');
