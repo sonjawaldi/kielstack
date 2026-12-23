@@ -260,8 +260,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 18px;
-  padding-bottom: 18px;
+  padding-top: 12px;
+  padding-bottom: 12px;
 }
 
 .logo {
@@ -269,15 +269,11 @@ body {
   text-decoration: none;
 }
 
-/* kielstack-logo.png ist quadratisch mit breitem leerem Rand. Der Ausschnitt
-   blendet den Rand aus, 38 % halten die Oberkante des K im Bild. */
+/* kielstack-logo.png ist freigestellt und ohne Rand zugeschnitten. */
 .logo img,
 .ftr-brand img {
-  width: 112px;
-  height: 64px;
-  margin: 0 -24px;
-  object-fit: cover;
-  object-position: 50% 38%;
+  width: auto;
+  height: 76px;
 }
 
 .nav {
@@ -382,6 +378,7 @@ body {
 }
 
 .h1 span {
+  display: block;
   color: var(--accent-text);
 }
 
@@ -1236,7 +1233,7 @@ body {
   top: -40px;
   right: -90px;
   width: 500px;
-  aspect-ratio: 512 / 439;
+  aspect-ratio: 1;
   background: url("/assets/brand/favicon.png") center / contain no-repeat;
   opacity: 0.1;
   pointer-events: none;
@@ -1986,9 +1983,7 @@ app-booking {
 }
 
 .ftr-brand img {
-  width: 140px;
-  height: 80px;
-  margin: 0 -30px;
+  height: 96px;
 }
 
 .ftr nav {
@@ -2196,14 +2191,12 @@ app-booking {
   }
 
   .hdr-bar {
-    padding-top: 14px;
-    padding-bottom: 14px;
+    padding-top: 9px;
+    padding-bottom: 9px;
   }
 
   .logo img {
-    width: 98px;
-    height: 56px;
-    margin: 0 -21px;
+    height: 66px;
   }
 
   .hero {
