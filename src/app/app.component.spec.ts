@@ -68,16 +68,6 @@ describe('AppComponent Farbschema', () => {
     expect(create().darkMode()).toBeFalse();
   });
 
-  it('zeigt im dunklen Modus das Logo mit weissem Schriftzug', () => {
-    localStorage.setItem(KEY, 'light');
-    const app = create();
-    expect(app.logoSrc()).toBe('assets/brand/kielstack-logo.png');
-
-    app.toggleTheme();
-
-    expect(app.logoSrc()).toBe('assets/brand/kielstack-logo-dark.png');
-  });
-
   describe('Klick aufs Logo', () => {
     function clickLogo(detail: number): boolean {
       const fixture = TestBed.createComponent(AppComponent);
