@@ -13,6 +13,7 @@ import { FormsModule, NgForm } from "@angular/forms";
 import {
   BookingService,
   BookingSlots,
+  describeLoadError,
   isSlotTaken,
 } from "../../services/booking.service";
 import { describeFormError } from "../../services/contact.service";
@@ -111,7 +112,11 @@ export class BookingComponent implements OnInit {
         this.state.set("ready");
         if (moveFocus) this.focusHeading();
       },
-      error: () => {
+      error: (error: unknown) => {
+        console.error(
+          "Freie Termine konnten nicht geladen werden:",
+          describeLoadError(error),
+        );
         this.state.set("failed");
         if (moveFocus) this.focusHeading();
       },
