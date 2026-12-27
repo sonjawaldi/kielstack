@@ -159,39 +159,85 @@ describe("BookingComponent", () => {
     expect(component.errorMessage()).toContain("später");
   });
 
-  it("bietet das Anfrageformular an, wenn der Kalender nicht antwortet", () => {
+  it("zeigt neutral 'keine freien Termine', wenn der Kalender nicht antwortet", () => {
+    spyOn(console, "error");
     loadSlots.and.returnValue(
       throwError(() => new HttpErrorResponse({ status: 503 })),
     );
     create();
     const switched = jasmine.createSpy("switched");
     component.switchToInquiry.subscribe(switched);
+    const notice = fixture.nativeElement.querySelector(
+      ".notice",
+    ) as HTMLElement;
+
+    expect(notice.textContent?.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
+    expect(notice.classList).not.toContain("bad");
+    expect(notice.getAttribute("role")).toBe("status");
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    expect(text()).not.toContain("Erneut versuchen");
+    expect(console.error).toHaveBeenCalled();
+
+    const buttons = fixture.nativeElement.querySelectorAll("button");
+    expect(buttons.length).toBe(1);
+    (buttons[0] as HTMLButtonElement).click();
+
+    expect(buttons[0].textContent.trim()).toBe("Anfrage schreiben");
+    expect(switched).toHaveBeenCalled();
+  });
+
+  it("zeigt denselben Hinweis, wenn kein Termin frei ist", () => {
+    loadSlots.and.returnValue(of({ ...RESPONSE, slots: [] }));
+    create();
+    const switched = jasmine.createSpy("switched");
+    component.switchToInquiry.subscribe(switched);
+    const notice = fixture.nativeElement.querySelector(
+      ".notice",
+    ) as HTMLElement;
+
+    expect(notice.textContent?.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
+    expect(notice.className).toBe("notice");
+    expect(notice.getAttribute("role")).toBe("status");
 
     (
       fixture.nativeElement.querySelector(".btn-p") as HTMLButtonElement
     ).click();
-
-    expect(text()).toContain("nicht laden");
     expect(switched).toHaveBeenCalled();
   });
 
-  it("sagt es offen, wenn kein Termin frei ist", () => {
-    loadSlots.and.returnValue(of({ ...RESPONSE, slots: [] }));
+  it("setzt den Fokus auf die Überschrift, wenn das Neuladen scheitert", async () => {
+    spyOn(console, "error");
     create();
-
-    expect(text()).toContain("kein Termin frei");
-  });
-
-  it("setzt den Fokus nach erneutem Laden auf die Überschrift", async () => {
+    document.body.appendChild(fixture.nativeElement);
+    component.state.set("sent");
+    fixture.detectChanges();
     loadSlots.and.returnValue(
       throwError(() => new HttpErrorResponse({ status: 503 })),
     );
-    create();
-    document.body.appendChild(fixture.nativeElement);
-    loadSlots.and.returnValue(of(RESPONSE));
 
     (
-      fixture.nativeElement.querySelector(".btn-s") as HTMLButtonElement
+      fixture.nativeElement.querySelector(".linkbtn") as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    expect(document.activeElement?.id).toBe("booking-heading");
+    expect(text()).toContain("Aktuell gibt es keine freien Termine.");
+    fixture.nativeElement.remove();
+  });
+
+  it("setzt den Fokus nach erneutem Laden auf die Überschrift", async () => {
+    create();
+    document.body.appendChild(fixture.nativeElement);
+    component.state.set("sent");
+    fixture.detectChanges();
+
+    (
+      fixture.nativeElement.querySelector(".linkbtn") as HTMLButtonElement
     ).click();
     fixture.detectChanges();
     await new Promise((resolve) => requestAnimationFrame(resolve));
