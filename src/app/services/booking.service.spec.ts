@@ -4,7 +4,12 @@ import {
   provideHttpClientTesting,
 } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
-import { BookingService, BookingSlots, isSlotTaken } from "./booking.service";
+import {
+  BookingService,
+  BookingSlots,
+  describeLoadError,
+  isSlotTaken,
+} from "./booking.service";
 import { describeFormError } from "./contact.service";
 
 const URL = "https://crm.sonjawaldenspuhl.de/api/public/booking/kielstack";
@@ -56,6 +61,51 @@ describe("BookingService", () => {
     const call = http.expectOne({ method: "POST", url: URL });
     expect(call.request.body).toEqual(request);
     call.flush({ status: "pending" });
+  });
+
+  it("beschreibt einen vom Browser verworfenen Abruf (CORS) mit Status 0 und URL", () => {
+    let failure: unknown;
+    service
+      .loadSlots()
+      .subscribe({ error: (error: unknown) => (failure = error) });
+    http.expectOne(URL).error(new ProgressEvent("error"), {
+      status: 0,
+      statusText: "Unknown Error",
+    });
+
+    const described = describeLoadError(failure);
+    expect(described["status"]).toBe(0);
+    expect(described["url"]).toBe(URL);
+    expect(String(described["type"])).toContain("cors");
+  });
+
+  it("beschreibt HTTP-Fehler mit Status und Antwort", () => {
+    const described = describeLoadError(
+      new HttpErrorResponse({
+        status: 503,
+        url: URL,
+        error: { message: "down" },
+      }),
+    );
+    expect(described).toEqual(
+      jasmine.objectContaining({
+        url: URL,
+        status: 503,
+        type: "http",
+        body: { message: "down" },
+      }),
+    );
+  });
+
+  it("beschreibt unerwartete Fehler ohne HTTP-Antwort", () => {
+    const described = describeLoadError(new TypeError("slots is undefined"));
+    expect(described).toEqual(
+      jasmine.objectContaining({
+        url: URL,
+        type: "unexpected",
+        message: "slots is undefined",
+      }),
+    );
   });
 });
 

@@ -28,7 +28,7 @@ export interface BookingRequest {
 @Injectable({ providedIn: "root" })
 export class BookingService {
   private readonly http = inject(HttpClient);
-  private readonly url = `${environment.bookingApiUrl}/api/public/booking/${environment.bookingSlug}`;
+  private readonly url = bookingUrl();
 
   loadSlots(): Observable<BookingSlots> {
     return this.http.get<PublicBookingResponse>(this.url).pipe(
@@ -55,4 +55,35 @@ export function isSlotTaken(error: HttpErrorResponse): boolean {
     typeof body?.message === "string" &&
     body.message.includes("nicht mehr frei")
   );
+}
+
+/**
+ * Beschreibt, warum das Laden der freien Termine fehlschlug, für die
+ * Browser-Konsole. Status 0 heißt: Der Browser hat keine Antwort bekommen oder
+ * sie verworfen – meist CORS (Origin nicht freigegeben), Netzwerk oder Mixed Content.
+ */
+export function describeLoadError(error: unknown): Record<string, unknown> {
+  if (error instanceof HttpErrorResponse) {
+    return {
+      url: error.url ?? bookingUrl(),
+      status: error.status,
+      statusText: error.statusText,
+      type:
+        error.status === 0
+          ? "network/cors (keine Antwort im Browser lesbar)"
+          : "http",
+      message: error.message,
+      body: error.error,
+    };
+  }
+  return {
+    url: bookingUrl(),
+    type: "unexpected",
+    message: error instanceof Error ? error.message : String(error),
+    error,
+  };
+}
+
+function bookingUrl(): string {
+  return `${environment.bookingApiUrl}/api/public/booking/${environment.bookingSlug}`;
 }
