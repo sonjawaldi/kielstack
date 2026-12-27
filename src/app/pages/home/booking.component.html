@@ -10,13 +10,10 @@
     @case ("failed") {
       <div class="fstep">
         <h3 id="booking-heading" tabindex="-1">Termin anfragen</h3>
-        <p class="notice bad" role="alert">
-          Die freien Termine lassen sich gerade nicht laden.
+        <p class="notice" role="status">
+          Aktuell gibt es keine freien Termine.
         </p>
-        <div class="fnav">
-          <button type="button" class="btn btn-s" (click)="load(true)">
-            Erneut versuchen
-          </button>
+        <div class="fnav end">
           <button
             type="button"
             class="btn btn-p"
@@ -74,7 +71,9 @@
         }
 
         @if (days().length === 0) {
-          <p class="notice">Gerade ist online kein Termin frei.</p>
+          <p class="notice" role="status">
+            Aktuell gibt es keine freien Termine.
+          </p>
           <div class="fnav end">
             <button
               type="button"

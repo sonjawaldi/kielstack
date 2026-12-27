@@ -94,9 +94,12 @@ export class BookingComponent implements OnInit {
   }
 
   /**
-   * Laedt die freien Termine. Hat jemand das Laden selbst ausgeloest (erneut
-   * versuchen, weiterer Termin, Termin vergeben), verschwindet der Knopf mit dem
-   * Fokus: dann springt der Fokus auf die neue Ueberschrift, statt verloren zu gehen.
+   * Laedt die freien Termine. Hat jemand das Laden selbst ausgeloest (weiterer
+   * Termin, Termin vergeben), verschwindet der Knopf mit dem Fokus: dann springt
+   * der Fokus auf die neue Ueberschrift, statt verloren zu gehen.
+   *
+   * Antwortet der Kalender nicht, sehen Besucher nur "keine freien Termine";
+   * der technische Fehler landet in der Konsole.
    */
   load(moveFocus = false): void {
     this.state.set("loading");
@@ -111,7 +114,8 @@ export class BookingComponent implements OnInit {
         this.state.set("ready");
         if (moveFocus) this.focusHeading();
       },
-      error: () => {
+      error: (error: unknown) => {
+        console.error("Freie Termine konnten nicht geladen werden", error);
         this.state.set("failed");
         if (moveFocus) this.focusHeading();
       },
