@@ -87,6 +87,26 @@ export class BookingComponent implements OnInit {
   readonly errorMessage = signal("");
   readonly fieldErrors = signal<Record<string, string>>({});
 
+  /** Neutraler Hinweis, wenn keine Termine geladen sind oder keiner frei ist. */
+  readonly noSlotsText = "Aktuell gibt es keine freien Termine.";
+
+  /**
+   * Text der dauerhaften Statusregion: Sie bleibt beim Zustandswechsel im DOM,
+   * nur der Text aendert sich, damit Screenreader die Aenderung ansagen.
+   */
+  readonly announcement = computed(() => {
+    switch (this.state()) {
+      case "loading":
+        return "Freie Termine werden geladen …";
+      case "failed":
+        return this.noSlotsText;
+      case "sent":
+        return `Danke! Ihre Anfrage für ${this.selectedLabel()} ist eingegangen.`;
+      default:
+        return this.days().length === 0 ? this.noSlotsText : "";
+    }
+  });
+
   constructor(@Inject(DOCUMENT) private readonly document: Document) {}
 
   ngOnInit(): void {

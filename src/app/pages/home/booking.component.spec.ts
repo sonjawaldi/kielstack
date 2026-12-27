@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NgForm } from "@angular/forms";
-import { of, throwError } from "rxjs";
-import { BookingService } from "../../services/booking.service";
+import { Subject, of, throwError } from "rxjs";
+import { BookingService, BookingSlots } from "../../services/booking.service";
 import { BookingComponent } from "./booking.component";
 
 const RESPONSE = {
@@ -31,6 +31,30 @@ describe("BookingComponent", () => {
 
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? "";
+  }
+
+  function statusRegions(): HTMLElement[] {
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll(
+        '[role="status"]',
+      ),
+    );
+  }
+
+  function statusRegion(): HTMLElement {
+    const regions = statusRegions();
+    expect(regions.length).toBe(1);
+    return regions[0];
+  }
+
+  function slotTakenError(): HttpErrorResponse {
+    return new HttpErrorResponse({
+      status: 400,
+      error: {
+        message:
+          "Dieser Termin ist leider nicht mehr frei – bitte einen anderen wählen",
+      },
+    });
   }
 
   beforeEach(async () => {
@@ -174,8 +198,11 @@ describe("BookingComponent", () => {
     expect(notice.textContent?.trim()).toBe(
       "Aktuell gibt es keine freien Termine.",
     );
+    expect(notice.hasAttribute("role")).toBeFalse();
+    expect(statusRegion().textContent?.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
     expect(notice.classList).not.toContain("bad");
-    expect(notice.getAttribute("role")).toBe("status");
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
     expect(text()).not.toContain("Erneut versuchen");
     expect(console.error).toHaveBeenCalled();
@@ -201,7 +228,10 @@ describe("BookingComponent", () => {
       "Aktuell gibt es keine freien Termine.",
     );
     expect(notice.className).toBe("notice");
-    expect(notice.getAttribute("role")).toBe("status");
+    expect(notice.hasAttribute("role")).toBeFalse();
+    expect(statusRegion().textContent?.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
 
     (
       fixture.nativeElement.querySelector(".btn-p") as HTMLButtonElement
@@ -245,6 +275,110 @@ describe("BookingComponent", () => {
     expect(document.activeElement?.id).toBe("booking-heading");
     expect(text()).toContain("Wann passt es Ihnen?");
     fixture.nativeElement.remove();
+  });
+
+  it("zeigt nur den neutralen Hinweis, wenn der letzte Termin vergeben wurde", () => {
+    create();
+    component.start.set(RESPONSE.slots[0]);
+    requestAppointment.and.returnValue(throwError(slotTakenError));
+    loadSlots.and.returnValue(of({ ...RESPONSE, slots: [] }));
+
+    component.submit(validForm);
+    fixture.detectChanges();
+
+    expect(loadSlots).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector(".notice.bad")).toBeNull();
+    expect(text()).not.toContain("vergeben");
+    const notices = fixture.nativeElement.querySelectorAll(".notice");
+    expect(notices.length).toBe(1);
+    expect(notices[0].textContent.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
+    expect(statusRegion().textContent?.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
+  });
+
+  it("zeigt den Konflikthinweis, wenn es noch andere Termine gibt", () => {
+    create();
+    component.start.set(RESPONSE.slots[0]);
+    requestAppointment.and.returnValue(throwError(slotTakenError));
+
+    component.submit(validForm);
+    fixture.detectChanges();
+
+    const alert = fixture.nativeElement.querySelector(
+      '[role="alert"]',
+    ) as HTMLElement;
+    expect(alert.textContent).toContain("vergeben");
+    expect(component.days().length).toBe(2);
+  });
+
+  for (const scenario of [
+    {
+      name: "fehlgeschlagener Abfrage",
+      settle: (pending: Subject<BookingSlots>) =>
+        pending.error(new HttpErrorResponse({ status: 503 })),
+    },
+    {
+      name: "leerer Terminliste",
+      settle: (pending: Subject<BookingSlots>) => {
+        pending.next({ ...RESPONSE, slots: [] });
+        pending.complete();
+      },
+    },
+  ]) {
+    it(`behaelt die Statusregion und aktualisiert ihren Text bei ${scenario.name}`, () => {
+      spyOn(console, "error");
+      const pending = new Subject<BookingSlots>();
+      loadSlots.and.returnValue(pending);
+      create();
+
+      const region = statusRegion();
+      expect(region.textContent?.trim()).toBe("Freie Termine werden geladen …");
+
+      scenario.settle(pending);
+      fixture.detectChanges();
+
+      // Dasselbe Element bleibt stehen, nur der Text wechselt: so wird angesagt.
+      expect(statusRegion()).toBe(region);
+      expect(region.isConnected).toBeTrue();
+      expect(region.textContent?.trim()).toBe(
+        "Aktuell gibt es keine freien Termine.",
+      );
+    });
+  }
+
+  it("behaelt die Statusregion auch beim Neuladen nach 'Weiteren Termin anfragen'", () => {
+    spyOn(console, "error");
+    create();
+    component.state.set("sent");
+    fixture.detectChanges();
+    const region = statusRegion();
+    expect(region.textContent).toContain("ist eingegangen");
+
+    const pending = new Subject<BookingSlots>();
+    loadSlots.and.returnValue(pending);
+    (
+      fixture.nativeElement.querySelector(".linkbtn") as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    expect(statusRegion()).toBe(region);
+    expect(region.textContent?.trim()).toBe("Freie Termine werden geladen …");
+
+    pending.error(new HttpErrorResponse({ status: 503 }));
+    fixture.detectChanges();
+    expect(statusRegion()).toBe(region);
+    expect(region.textContent?.trim()).toBe(
+      "Aktuell gibt es keine freien Termine.",
+    );
+  });
+
+  it("laesst die Statusregion leer, wenn Termine zur Auswahl stehen", () => {
+    create();
+
+    expect(statusRegion().textContent?.trim()).toBe("");
   });
 
   it("markiert den gewählten Tag mit aria-pressed", () => {
