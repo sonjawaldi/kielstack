@@ -239,6 +239,40 @@ describe("BookingComponent", () => {
     expect(switched).toHaveBeenCalled();
   });
 
+  it("schreibt die Ursache eines fehlgeschlagenen Abrufs in die Konsole", () => {
+    const log = spyOn(console, "error");
+    loadSlots.and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 0,
+            statusText: "Unknown Error",
+            url: "https://crm.sonjawaldenspuhl.de/api/public/booking/kielstack",
+          }),
+      ),
+    );
+    create();
+
+    expect(component.state()).toBe("failed");
+    expect(log).toHaveBeenCalledWith(
+      jasmine.stringContaining("nicht geladen"),
+      jasmine.objectContaining({
+        status: 0,
+        url: "https://crm.sonjawaldenspuhl.de/api/public/booking/kielstack",
+      }),
+    );
+  });
+
+  it("sagt es offen, wenn kein Termin frei ist", () => {
+    const log = spyOn(console, "error");
+    loadSlots.and.returnValue(of({ ...RESPONSE, slots: [] }));
+    create();
+
+    expect(component.state()).toBe("ready");
+    expect(text()).toContain("Aktuell gibt es keine freien Termine.");
+    expect(log).not.toHaveBeenCalled();
+  });
+
   it("setzt den Fokus auf die Überschrift, wenn das Neuladen scheitert", async () => {
     spyOn(console, "error");
     create();
