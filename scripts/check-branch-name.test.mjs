@@ -21,12 +21,19 @@ const good = [
   "plan-126",
   "feat-123-a",
   "feat-123-ab",
+  "feat-123-zz",
 ];
 const bad = [
   "feat/one-ticket-per-agent",
   "feat_124",
   "Feat-124",
   "124",
+  // Review round 1: extra text after the number must be red (at most two
+  // letters for sub-tickets, deliberately stricter than the CRM).
+  "feat-124-text",
+  "feat-124-kacheln",
+  "feat-123-abc",
+  "feat-123-A",
   "feat-124-kanban-kacheln",
   "review-125",
   "crm/622d2d8b-workspace",

@@ -2,10 +2,12 @@
 // does not follow the ticket scheme (`feat-124`, `feat-123-a`) turns red at
 // once, and the other jobs do not start.
 //
-// Taken over 1:1 from the CRM repo (packages/shared/src/branch-name.ts and
+// Taken over from the CRM repo (packages/shared/src/branch-name.ts and
 // .github/scripts/branch-name.mjs, CRM ticket 65e2754d). kielstack cannot
 // import the shared package, so the scheme check is copied here; keep both in
-// step. Plain Node ESM without dependencies, so the job needs no `npm ci`.
+// step. Deliberate difference (Sonja, 28.12.2026): the sub-ticket suffix has
+// at most two letters (a … zz), so `feat-124-text` is red. The CRM follows in
+// its own ticket. Plain Node ESM without dependencies, so the job needs no `npm ci`.
 //
 // Input only via environment variables (never `${{ }}` inside `run:`, the
 // branch name is chosen by whoever opens the PR):
@@ -31,14 +33,14 @@ export const LEGACY_CUTOFF = "2026-12-29T00:00:00+01:00";
 export const EXEMPT_PREFIXES = ["dependabot/"];
 
 const pattern = new RegExp(
-  `^(?:${PREFIXES.join("|")})-[1-9][0-9]*(?:-[a-z]+)?$`,
+  `^(?:${PREFIXES.join("|")})-[1-9][0-9]*(?:-[a-z]{1,2})?$`,
 );
 
 /**
  * Does a branch follow the scheme `<prefix>-<number>`, for sub-tickets with
- * letters (`feat-124`, `feat-123-a`, `feat-123-ab`)? Review tickets never get
- * a branch, so `review-125` is wrong. No extra text (`feat-124-kacheln`), no
- * upper case, no leading zero.
+ * one or two letters (`feat-124`, `feat-123-a`, `feat-123-ab`)? Review tickets
+ * never get a branch, so `review-125` is wrong. No extra text
+ * (`feat-124-text`, `feat-123-abc`), no upper case, no leading zero.
  *
  * @param {string} name
  * @returns {{ ok: true } | { ok: false; message: string }}
