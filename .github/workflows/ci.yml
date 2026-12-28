@@ -1,0 +1,73 @@
+name: CI
+
+# Runs on pull requests, pushes to main, tags and manually. Not on every
+# branch push: a branch with an open PR would otherwise run twice.
+# First of all, job `branch-name` checks the branch of a PR (feat-124,
+# feat-123-a); every other job needs it, so a wrong name stops the run early.
+# Deployment happens outside of GitHub (Dockerfile) and is not part of this.
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Per branch/PR: a new push cancels the older run of the same ref (not on main).
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  # Pull requests whose branch does not follow the ticket scheme turn red here,
+  # before anything expensive starts (scripts/check-branch-name.mjs). On main,
+  # tags and manual starts the job ends green: no `if:` here, because skipping
+  # it would skip every job that needs it.
+  branch-name:
+    name: Branch name
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test "scripts/*.test.mjs"
+      # The branch name only via env, never inside `run:` (script injection).
+      - run: node scripts/check-branch-name.mjs
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_CREATED_AT: ${{ github.event.pull_request.created_at }}
+
+  test:
+    name: Unit tests
+    needs: branch-name
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --browsers=ChromeHeadless
+
+  build:
+    name: Build
+    needs: branch-name
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
