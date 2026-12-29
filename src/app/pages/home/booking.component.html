@@ -1,7 +1,13 @@
 <div class="form">
+  <!--
+    Dauerhafte Statusregion: bleibt beim Zustandswechsel stehen, nur ihr Text
+    aendert sich. So sagen Screenreader neue Zustaende zuverlaessig an.
+  -->
+  <p class="sr-only" role="status" aria-atomic="true">{{ announcement() }}</p>
+
   @switch (state()) {
     @case ("loading") {
-      <div class="fstep" role="status">
+      <div class="fstep">
         <h3 id="booking-heading" tabindex="-1">Termin anfragen</h3>
         <p class="hint">Freie Termine werden geladen …</p>
       </div>
@@ -10,13 +16,8 @@
     @case ("failed") {
       <div class="fstep">
         <h3 id="booking-heading" tabindex="-1">Termin anfragen</h3>
-        <p class="notice bad" role="alert">
-          Die freien Termine lassen sich gerade nicht laden.
-        </p>
-        <div class="fnav">
-          <button type="button" class="btn btn-s" (click)="load(true)">
-            Erneut versuchen
-          </button>
+        <p class="notice">{{ noSlotsText }}</p>
+        <div class="fnav end">
           <button
             type="button"
             class="btn btn-p"
@@ -29,7 +30,7 @@
     }
 
     @case ("sent") {
-      <div class="fstep thanks" role="status">
+      <div class="fstep thanks">
         <span class="thanks-icon">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12l5 5L20 7"></path>
@@ -69,12 +70,9 @@
           in deutscher Zeit.
         </p>
 
-        @if (errorMessage()) {
-          <p class="notice bad" role="alert">{{ errorMessage() }}</p>
-        }
-
         @if (days().length === 0) {
-          <p class="notice">Gerade ist online kein Termin frei.</p>
+          <!-- Ohne Alternativen bleibt nur der neutrale Hinweis, kein Konflikt-Alarm. -->
+          <p class="notice">{{ noSlotsText }}</p>
           <div class="fnav end">
             <button
               type="button"
@@ -85,6 +83,10 @@
             </button>
           </div>
         } @else {
+          @if (errorMessage()) {
+            <p class="notice bad" role="alert">{{ errorMessage() }}</p>
+          }
+
           <div class="fgroup" role="group" aria-labelledby="booking-day-label">
             <span class="flabel" id="booking-day-label">Tag</span>
             <div class="chips">
