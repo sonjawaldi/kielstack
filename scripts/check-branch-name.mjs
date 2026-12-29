@@ -60,9 +60,10 @@ export function checkBranchName(name) {
  * @returns {{ ok: boolean; reason: string }}
  */
 export function decideBranchName({ eventName, headRef, prCreatedAt }) {
-  // main, tags and manual starts: nothing to check, but the job must end green
-  // (a skipped job would skip every job that needs it).
-  if (eventName !== "pull_request" && eventName !== "pull_request_review") {
+  // Only pull_request is checked. main, tags, manual starts and any other
+  // event: nothing to check, but the job must end green (a skipped job would
+  // skip every job that needs it).
+  if (eventName !== "pull_request") {
     return {
       ok: true,
       reason: `${eventName || "unknown event"}: no branch check`,

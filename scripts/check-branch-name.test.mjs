@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import {
@@ -94,6 +95,46 @@ test("push, tags and manual runs end green without a check", () => {
     decideBranchName({ eventName: "push", headRef: undefined }).ok,
     true,
   );
+});
+
+test("only pull_request is checked, other PR events end green", () => {
+  for (const eventName of [
+    "pull_request_review",
+    "pull_request_review_comment",
+    "pull_request_target",
+  ]) {
+    assert.equal(
+      decideBranchName({ eventName, headRef: "bad", prCreatedAt: after }).ok,
+      true,
+      eventName,
+    );
+  }
+  assert.equal(
+    decideBranchName({
+      eventName: "pull_request",
+      headRef: "bad",
+      prCreatedAt: after,
+    }).ok,
+    false,
+  );
+});
+
+test("workflow triggers: every tag (also with a slash), no skipped branch-name job", () => {
+  const ci = readFileSync(
+    fileURLToPath(new URL("../.github/workflows/ci.yml", import.meta.url)),
+    "utf8",
+  );
+  // "*" does not match a slash, so release/v1.0 would start no job at all.
+  assert.match(ci, /^\s+tags: \["\*\*"\]$/m);
+  assert.match(ci, /^\s+branches: \[main\]$/m);
+  assert.match(ci, /^\s+pull_request:$/m);
+  assert.match(ci, /^\s+workflow_dispatch:$/m);
+  const job = ci.slice(ci.indexOf("  branch-name:"), ci.indexOf("  test:"));
+  assert.doesNotMatch(job, /^\s+if:/m);
+  for (const name of ["test", "build"]) {
+    const block = ci.slice(ci.indexOf(`  ${name}:\n`));
+    assert.match(block, /needs: branch-name/, name);
+  }
 });
 
 test("as a script: exit code and workflow command", () => {

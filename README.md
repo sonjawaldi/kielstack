@@ -47,7 +47,9 @@ Buchstaben dahinter (`a` … `z`, `aa` … `zz`). Die Präfixe sind `feat`, `bug
 - Pull Requests, die vor dem Stichtag erstellt wurden (Übergangsregel, Konstante
   `LEGACY_CUTOFF` in `scripts/check-branch-name.mjs`).
 
-Bei Push auf `main`, Tags und manuellem Start endet `branch-name` immer grün.
+Geprüft wird nur beim Ereignis `pull_request`. Bei Push auf `main`, Tags (auch
+mit Schrägstrich wie `release/v1.0`) und manuellem Start endet `branch-name`
+immer grün.
 Die Regel ist aus dem CRM übernommen; ändert sie sich dort, bitte
 `scripts/check-branch-name.mjs` anpassen. Bewusste Abweichung: Im CRM sind beim
 Teil-Ticket derzeit beliebig viele Buchstaben erlaubt, in kielstack höchstens
